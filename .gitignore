@@ -1,0 +1,24 @@
+# Patient data must never be committed, whatever format it arrives in.
+data/
+*.dcm
+*.avi
+*.mp4
+*.csv
+*.csv.gz
+*.parquet
+*.npy
+*.npz
+
+# Model weights
+*.pt
+*.pth
+*.onnx
+
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+build/
+dist/
