@@ -317,6 +317,7 @@ function update() {
   const edge = (v) => (Number.isFinite(v) ? v.toFixed(1) : "never");
   $("plot").setAttribute("aria-label", `Past patients: ${cut.stable.length} stable, ${cut.fell.length} with a big fall. Drop is answered below ${edge(cut.drop)} points, no drop above ${edge(cut.clear)}. This patient changed by ${change}.`);
   drawPlot();
+  sheet(first); sheet(second);  // start loading now, even if the page is in a background tab
   if (!playing) drawHearts();
 }
 
