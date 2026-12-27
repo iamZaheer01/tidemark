@@ -4,7 +4,7 @@
 
 A patient's ejection fraction (EF) was 60 and is now 52. Did the heart weaken, or is that measurement noise?
 
-Tidemark answers **drop**, **no drop** or **can't tell**, with a cap on how often it is wrong.
+Ironheart answers **drop**, **no drop** or **can't tell**, with a cap on how often it is wrong.
 
 ## Steps
 
@@ -30,7 +30,7 @@ Each of these has to be done by the person who will use the data. Access is pers
 2. Complete the "CITI Data or Specimens Only Research" training and submit the certificate.
 3. Sign the data use agreement for the project.
 4. Download only `structured_measurement.csv` and `echo-study-list.csv` first, into `data/`.
-5. Run `python -m tidemark.mimic data/structured_measurement.csv data/echo-study-list.csv`. It prints totals only.
+5. Run `python -m ironheart.mimic data/structured_measurement.csv data/echo-study-list.csv`. It prints totals only.
 
 **EchoRisk** ([page](https://echorisk-miccai.github.io/dataset.html))
 1. Ask the organisers whether new users can still get the data now that the challenge is over.

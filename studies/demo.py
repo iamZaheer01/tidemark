@@ -17,8 +17,8 @@ sys.path.insert(0, str(ROOT))
 
 import numpy as np  # noqa: E402
 
-from tidemark import ChangeDetector  # noqa: E402
-from tidemark.simulate import simulate_pairs  # noqa: E402
+from ironheart import ChangeDetector  # noqa: E402
+from ironheart.simulate import simulate_pairs  # noqa: E402
 
 DOCS = ROOT / "docs"
 PATIENTS, SEED = 1000, 1

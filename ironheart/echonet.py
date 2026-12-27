@@ -4,7 +4,7 @@ Written from the paper and the model's documented settings. No EchoNet code is
 included here: its licence does not allow redistribution. The weights are
 downloaded from the authors' own release page.
 
-This file has no imports from the rest of Tidemark, because the Colab notebook
+This file has no imports from the rest of Ironheart, because the Colab notebook
 carries a copy of it.
 """
 

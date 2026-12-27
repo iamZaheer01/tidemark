@@ -6,7 +6,7 @@ import pytest
 nibabel = pytest.importorskip("nibabel")
 pytest.importorskip("torch")
 
-from tidemark import camus  # noqa: E402
+from ironheart import camus  # noqa: E402
 
 
 def write_patient(root, name, frames, full, squeezed, ef=55, wide=90, tall=70, zoom=(0.3, 0.3, 1)):

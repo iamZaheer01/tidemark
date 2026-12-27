@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from tidemark import ChangeDetector
+from ironheart import ChangeDetector
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"

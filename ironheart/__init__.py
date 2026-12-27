@@ -1,4 +1,4 @@
-"""Tidemark: is the drop between two heart scans real, or just noise?"""
+"""Ironheart: is the drop between two heart scans real, or just noise?"""
 
 from .conformal import drop_p_values, lower_quantile, min_calibration_size, upper_quantile
 from .detector import CANT_TELL, DROP, NO_DROP, ChangeDetector

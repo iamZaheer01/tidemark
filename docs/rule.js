@@ -1,4 +1,4 @@
-// The decision rule from tidemark/detector.py and tidemark/conformal.py, for the demo page.
+// The decision rule from ironheart/detector.py and ironheart/conformal.py, for the demo page.
 // tests/test_demo.py checks that both give the same answers.
 
 const DROP = "drop", NO_DROP = "no drop", CANT_TELL = "can't tell";

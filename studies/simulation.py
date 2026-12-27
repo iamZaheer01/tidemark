@@ -1,4 +1,4 @@
-"""How does Tidemark behave when the truth is known? Rebuilds every simulated number in the README.
+"""How does Ironheart behave when the truth is known? Rebuilds every simulated number in the README.
 
 python studies/simulation.py
 """
@@ -13,8 +13,8 @@ sys.path.insert(0, str(ROOT))
 
 import numpy as np  # noqa: E402
 
-from tidemark import CANT_TELL, DROP, NO_DROP, ChangeDetector, smallest_trustworthy_drop  # noqa: E402
-from tidemark.simulate import World, simulate_pairs  # noqa: E402
+from ironheart import CANT_TELL, DROP, NO_DROP, ChangeDetector, smallest_trustworthy_drop  # noqa: E402
+from ironheart.simulate import World, simulate_pairs  # noqa: E402
 
 TRIALS = 300  # independent calibration sets, so results are not one lucky draw
 N_CAL = 300  # calibration patients per trial
@@ -41,7 +41,7 @@ def fit(world, seed, n=N_CAL, grouped=True):
     return ChangeDetector().fit(cal["ef_pred_change"], cal["ef_true_change"], cal["scanner_group"] if grouped else None)
 
 
-def tidemark(det, d, grouped=True):
+def ironheart(det, d, grouped=True):
     return det.decide(d["ef_pred_change"], d["scanner_group"] if grouped else None)
 
 
@@ -59,12 +59,12 @@ def score(call, d):
 
 
 def rates(job):
-    """Average scores for one world: [10-point rule, Tidemark, Tidemark ignoring scanners]."""
+    """Average scores for one world: [10-point rule, Ironheart, Ironheart ignoring scanners]."""
     world, n_cal = job
     out = []
     for t in range(TRIALS):
         test = simulate_pairs(N_TEST, world, seed=1_000_000 + t)
-        ours = [score(tidemark(fit(world, t, n_cal, g), test, g), test) for g in (True, False)]
+        ours = [score(ironheart(fit(world, t, n_cal, g), test, g), test) for g in (True, False)]
         out.append([score(ten_point_rule(test), test), *ours])
     return np.mean(out, axis=0)
 
@@ -76,7 +76,9 @@ def curve(new_scanner):
     for fall in FALLS:
         world = replace(BASE, drop_rate=1, drop_low=fall, drop_high=fall, new_scanner_rate=float(new_scanner))
         test = simulate_pairs(20_000, world, seed=int(fall * 10) + 7)
-        out.append((np.mean(ten_point_rule(test) == DROP), np.mean([np.mean(tidemark(d, test) == DROP) for d in dets])))
+        out.append(
+            (np.mean(ten_point_rule(test) == DROP), np.mean([np.mean(ironheart(d, test) == DROP) for d in dets]))
+        )
     return np.array(out)
 
 
@@ -105,18 +107,18 @@ def main():
     def row(name, r):
         print(f"{name:<42}" + "".join(f"{100 * v:>12.1f}%" for v in r))
 
-    for name, r in zip(("10-point rule", "Tidemark", "Tidemark, ignoring scanners"), results[0], strict=True):
+    for name, r in zip(("10-point rule", "Ironheart", "Ironheart, ignoring scanners"), results[0], strict=True):
         row(name, r)
-    print("\nTidemark if the assumptions are wrong")
+    print("\nIronheart if the assumptions are wrong")
     for name, r in list(zip(WORLDS, results, strict=False))[1:]:
         row(f"  {name}", r[1])
-    print("\nTidemark by number of calibration patients")
+    print("\nIronheart by number of calibration patients")
     for n, r in zip(sizes, results[len(WORLDS) :], strict=True):
         row(f"  {n}", r[1])
     print("\nSmallest fall caught 80% of the time at 5% false alarms")
     for name, v in trustworthy().items():
         print(f"  {name:<40}{v:>6.1f} points")
-    print("\nCurves: real fall, rule/Tidemark same scanner, rule/Tidemark new scanner")
+    print("\nCurves: real fall, rule/Ironheart same scanner, rule/Ironheart new scanner")
     for fall, a, b in zip(FALLS, *curves, strict=True):
         print(f"  {fall:>5.1f}" + "".join(f"{100 * v:>8.1f}" for v in (*a, *b)))
 

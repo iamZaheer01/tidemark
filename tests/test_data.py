@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from tidemark import make_pairs, one_per_patient, split_patients
-from tidemark.mimic import feasibility, main, read_ef, read_exams
+from ironheart import make_pairs, one_per_patient, split_patients
+from ironheart.mimic import feasibility, main, read_ef, read_exams
 
 
 @pytest.fixture

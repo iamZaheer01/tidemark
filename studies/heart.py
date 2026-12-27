@@ -332,7 +332,7 @@ def banner(frame):
     sheet.dot(head, level[60][-1], 7, BLUE)
     sheet.dot(head, level[52][-1], 9, ORANGE)
 
-    sheet.words(60, 146, "Tidemark", 124, INK, True)
+    sheet.words(60, 146, "Ironheart", 124, INK, True)
     sheet.words(58, 200, "Is the drop between two heart scans real,", 29)
     sheet.words(58, 238, "or just noise?", 29)
     sheet.words(58, 296, "EF 60", 30, BLUE, True)

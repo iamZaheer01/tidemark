@@ -6,7 +6,7 @@ need credentialed access.
 
 Two CSVs are enough to learn whether the project is feasible:
 
-    python -m tidemark.mimic path/to/structured_measurement.csv path/to/echo-study-list.csv
+    python -m ironheart.mimic path/to/structured_measurement.csv path/to/echo-study-list.csv
 
 Only totals are printed, never a patient's row.
 """

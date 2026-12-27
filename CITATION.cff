@@ -1,11 +1,11 @@
 cff-version: 1.2.0
-message: If you use Tidemark, please cite it as below.
-title: "Tidemark: is the drop between two heart scans real, or just noise?"
+message: If you use Ironheart, please cite it as below.
+title: "Ironheart: is the drop between two heart scans real, or just noise?"
 type: software
 authors:
   - family-names: Shaik
     given-names: Mohammad Zaheer
-repository-code: https://github.com/iamZaheer01/tidemark
+repository-code: https://github.com/iamZaheer01/ironheart
 license: MIT
 version: 0.1.0
 date-released: 2026-12-27

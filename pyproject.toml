@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tidemark"
+name = "ironheart"
 version = "0.1.0"
 description = "Is the drop between two heart scans real, or just noise? Change detection with a capped false-alarm rate"
 readme = "README.md"
@@ -17,7 +17,7 @@ models = ["torch>=2.6", "torchvision>=0.21", "opencv-python-headless>=4.9", "nib
 dev = ["fonttools>=4.50", "pillow>=10", "pytest>=8", "ruff>=0.6"]
 
 [tool.setuptools]
-packages = ["tidemark"]
+packages = ["ironheart"]
 
 [tool.pytest.ini_options]
 addopts = "-q"

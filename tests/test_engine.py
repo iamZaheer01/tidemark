@@ -3,7 +3,7 @@ import math
 import numpy as np
 import pytest
 
-from tidemark import (
+from ironheart import (
     CANT_TELL,
     DROP,
     NO_DROP,
@@ -16,7 +16,7 @@ from tidemark import (
     smallest_trustworthy_drop,
     upper_quantile,
 )
-from tidemark.simulate import World, simulate_pairs
+from ironheart.simulate import World, simulate_pairs
 
 # --- quantiles ---------------------------------------------------------------
 

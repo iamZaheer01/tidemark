@@ -8,7 +8,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 pytest.importorskip("cv2")
-from tidemark import echonet as te  # noqa: E402
+from ironheart import echonet as te  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 

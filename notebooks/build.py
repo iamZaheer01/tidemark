@@ -1,4 +1,4 @@
-"""Write notebooks/echonet_check.ipynb. Run again after changing tidemark/echonet.py.
+"""Write notebooks/echonet_check.ipynb. Run again after changing ironheart/echonet.py.
 
     python notebooks/build.py
 
@@ -9,11 +9,11 @@ import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-MODULE = HERE.parent / "tidemark" / "echonet.py"
+MODULE = HERE.parent / "ironheart" / "echonet.py"
 NOTEBOOK = HERE / "echonet_check.ipynb"
 
 INTRO = """
-# Tidemark: does the public heart model work the way its authors say?
+# Ironheart: does the public heart model work the way its authors say?
 
 This runs the published EchoNet-Dynamic model on its own test videos and compares the error with the paper. If they match, the setup is right and the model can be trusted for the next step, which is comparing two scans of one patient.
 
@@ -29,7 +29,7 @@ SETTINGS = """
 DEMO = True  # False once you have the real dataset
 
 ZIP_PATH = "/content/drive/MyDrive/EchoNet-Dynamic.zip"  # where your zip is in Drive
-SAVE_TO = "/content/drive/MyDrive/tidemark"  # predictions go here, in your private Drive
+SAVE_TO = "/content/drive/MyDrive/ironheart"  # predictions go here, in your private Drive
 N_CLIPS = 10  # clips per video, spread evenly
 LIMIT = None  # try 50 first for a quick look, then None for every test video
 """
@@ -42,7 +42,7 @@ import pandas as pd
 import torch
 from tqdm.auto import tqdm
 
-import tidemark_echonet as te
+import ironheart_echonet as te
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 print("GPU:", torch.cuda.get_device_name() if device == "cuda" else "none")
@@ -104,15 +104,15 @@ else:
     print("NO MATCH: more than 0.5 points from the paper. Do not use this setup until the reason is found.")
 """
 
-TIDEMARK_MD = """
-## What this tells Tidemark
+IRONHEART_MD = """
+## What this tells Ironheart
 
 - **Slope:** how many points the model moves for each point of human-read EF. Below 1 means it plays down differences, which could hide a real fall. The simulator currently assumes 0.67. This slope compares different patients, so it is a clue about change over time, not a measurement of it.
 - **Spread between clips:** noise inside one visit. Noise between two visits is larger, and this dataset cannot show it because each patient has only one video.
 - **Error by group:** a positive number for weak hearts means the model makes them look healthier than they are.
 """
 
-TIDEMARK = """
+IRONHEART = """
 print(f"Slope                 {s['slope']:.2f}")
 print(f"Spread between clips  {s['clip_sd']:.2f} points")
 te.bias_by_range(table).round(2)
@@ -149,12 +149,12 @@ def cell(kind, text):
 
 
 def build():
-    module = "%%writefile tidemark_echonet.py\n" + MODULE.read_text(encoding="utf8")
+    module = "%%writefile ironheart_echonet.py\n" + MODULE.read_text(encoding="utf8")
     cells = [
         cell("markdown", INTRO),
         cell("code", SETTINGS),
         cell(
-            "markdown", "## 1. Set up\n\nThe next cell is a copy of `tidemark/echonet.py`. You do not need to edit it."
+            "markdown", "## 1. Set up\n\nThe next cell is a copy of `ironheart/echonet.py`. You do not need to edit it."
         ),
         cell("code", module) | {"metadata": {"cellView": "form", "collapsed": True}},
         cell("code", SETUP),
@@ -167,8 +167,8 @@ def build():
         cell("markdown", "## 5. Compare with the paper"),
         cell("code", RESULTS),
         cell("code", CHART),
-        cell("markdown", TIDEMARK_MD),
-        cell("code", TIDEMARK),
+        cell("markdown", IRONHEART_MD),
+        cell("code", IRONHEART),
         cell("markdown", "## 6. Save"),
         cell("code", SAVE),
     ]

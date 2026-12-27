@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from tidemark import CANT_TELL, DROP, NO_DROP, ChangeDetector, smallest_trustworthy_drop  # noqa: E402
+from ironheart import CANT_TELL, DROP, NO_DROP, ChangeDetector, smallest_trustworthy_drop  # noqa: E402
 
 READINGS = {
     "main": {},
@@ -40,7 +40,7 @@ def answers(name):
 def read(folder, weights):
     import torch
 
-    from tidemark import camus, echonet
+    from ironheart import camus, echonet
 
     patients = camus.read_patients(folder)
     small = {True: [], False: []}  # with and without the sides cropped
@@ -72,13 +72,13 @@ def read(folder, weights):
 
 
 def trace_one(job):
-    from tidemark import camus
+    from ironheart import camus
 
     return camus.traced_ef(*job)
 
 
 def trace(folder):
-    from tidemark import camus
+    from ironheart import camus
 
     patients = camus.read_patients(folder)
     with ProcessPoolExecutor(8) as pool:
@@ -110,7 +110,7 @@ def pair_scores(table):
 
 
 def report():
-    from tidemark.echonet import bias_by_range, summarise
+    from ironheart.echonet import bias_by_range, summarise
 
     tables = {name: pd.read_csv(answers(name)) for name in READINGS if answers(name).exists()}
     print(f"{'':<32}{'patients':>9}{'average error':>22}{'bias':>7}{'spread':>8}{'slope':>7}{'r2':>7}")
@@ -135,7 +135,7 @@ def report():
 
     print("\nPretend pairs: two different patients treated as two scans of one")
     print(f"{'':<16}{'false alarms':>14}{'caught':>9}{'cleared':>9}{'cant tell':>11}")
-    for name, r in zip(("10-point rule", "Tidemark"), pair_scores(main_table), strict=True):
+    for name, r in zip(("10-point rule", "Ironheart"), pair_scores(main_table), strict=True):
         print(f"{name:<16}{100 * r[0]:>13.1f}%{100 * r[1]:>8.1f}%{100 * r[2]:>8.1f}%{100 * r[3]:>10.1f}%")
     slope = summarise(main_table)["slope"]
     error = (main_table["ef_pred"] - slope * main_table["ef_true"]).to_numpy()

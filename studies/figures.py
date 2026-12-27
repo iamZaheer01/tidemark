@@ -20,8 +20,8 @@ sys.path[:0] = [str(HERE.parent), str(HERE)]
 
 import simulation as sim  # noqa: E402
 
-from tidemark import CANT_TELL, DROP, NO_DROP  # noqa: E402
-from tidemark.simulate import simulate_pairs  # noqa: E402
+from ironheart import CANT_TELL, DROP, NO_DROP  # noqa: E402
+from ironheart.simulate import simulate_pairs  # noqa: E402
 
 FONT = Path("C:/Windows/Fonts/bahnschrift.ttf")
 IMAGES = HERE.parent / "images"
@@ -78,7 +78,7 @@ def answers(t):
     d = simulate_pairs(sim.N_TEST, sim.BASE, seed=1_000_000 + t)
     out = []
     for who in (~d["is_drop"], d["real_change"] <= -10):
-        for call in (sim.ten_point_rule(d), sim.tidemark(sim.fit(sim.BASE, t), d)):
+        for call in (sim.ten_point_rule(d), sim.ironheart(sim.fit(sim.BASE, t), d)):
             out.append([np.mean(call[who] == a) for a in (DROP, CANT_TELL, NO_DROP)])
     return out
 
@@ -96,7 +96,7 @@ def patients(t, text, shares):
     w, h = 880, 436
     body = [
         text(0, 26, "A reported fall of 10 points decides", 19, t["ink"], 600),
-        text(460, 26, "Tidemark decides", 19, t["ink"], 600),
+        text(460, 26, "Ironheart decides", 19, t["ink"], 600),
     ]
     rows = (
         ("100 simulated patients whose hearts stayed stable", 0),
@@ -210,7 +210,7 @@ def detection(t, text, curves):
             )
         body.append(text(x0 + 186, 366, "Real fall in EF, in points (simulated)", 16, t["soft"], anchor="middle"))
     for i, (label, colour, dash) in enumerate(
-        (("Tidemark", t["drop"], ""), ("10-point rule", t["soft"], ' stroke-dasharray="7 5"'))
+        (("Ironheart", t["drop"], ""), ("10-point rule", t["soft"], ' stroke-dasharray="7 5"'))
     ):
         body.append(f'<path d="M58 {100 + 25 * i}h34" stroke="{colour}" stroke-width="3"{dash}/>')
         body.append(text(102, 106 + 25 * i, label, 16, t["ink"]))
@@ -228,7 +228,7 @@ def main():
         patients(theme, text, shares)
         hills(theme, text, hill)
         detection(theme, text, lines)
-    names = ("stable, 10-point rule", "stable, Tidemark", "big fall, 10-point rule", "big fall, Tidemark")
+    names = ("stable, 10-point rule", "stable, Ironheart", "big fall, 10-point rule", "big fall, Ironheart")
     print(f"{'':<26}{'drop':>8}{'cant tell':>11}{'no drop':>9}")
     for name, s in zip(names, shares, strict=True):
         print(f"{name:<26}{100 * s[0]:>7.1f}%{100 * s[1]:>10.1f}%{100 * s[2]:>8.1f}%")

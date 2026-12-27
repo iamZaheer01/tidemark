@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tidemark demo: is this drop real?</title>
+<title>Ironheart demo: is this drop real?</title>
 <meta name="description" content="Set two heart scan results and see whether the fall between them is real or could be noise. Simulated patients only.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 9h7c4 0 4 15 8 15s4-15 8-15h5' fill='none' stroke='%23ff7a42' stroke-width='4'/%3E%3C/svg%3E">
@@ -77,7 +77,7 @@ select { font: inherit; color: var(--ink); background: #15212a; border: 1px soli
 <body>
 <main>
   <h1>Is this drop real?</h1>
-  <p class="intro">Ejection fraction (EF) is the share of blood a heart pumps out with each beat. An AI has read it from two scans of the same patient. Move the sliders to change what it read, and Tidemark will say whether the fall can be trusted.</p>
+  <p class="intro">Ejection fraction (EF) is the share of blood a heart pumps out with each beat. An AI has read it from two scans of the same patient. Move the sliders to change what it read, and Ironheart will say whether the fall can be trusted.</p>
   <p class="notice">Simulated patients only. Do not use it for real results.</p>
 
   <section class="scans" aria-label="The two scans">
@@ -107,7 +107,7 @@ select { font: inherit; color: var(--ink); background: #15212a; border: 1px soli
 
   <section class="past">
     <h2>The past patients behind the answer</h2>
-    <p>Each dot is a simulated patient whose change was also measured by a human reader. Tidemark finds where stable hearts and weakened hearts stop looking alike, and answers only there.</p>
+    <p>Each dot is a simulated patient whose change was also measured by a human reader. Ironheart finds where stable hearts and weakened hearts stop looking alike, and answers only there.</p>
     <div class="plot"><canvas id="plot" role="img"></canvas></div>
     <div class="settings">
       <fieldset>
@@ -140,7 +140,7 @@ select { font: inherit; color: var(--ink); background: #15212a; border: 1px soli
     <h2>What this is</h2>
     <p>Early research, not a medical device. The decision rule on this page is the real one, but the patients are simulated and the hearts are drawn by computer. It has not been tested on patients scanned twice.</p>
     <p>The limits hold on average when new patients resemble the past ones. A big fall means 10 points or more. Stable means a change of under 5 points.</p>
-    <p><a href="https://github.com/iamZaheer01/tidemark">How it works, the results and the code</a></p>
+    <p><a href="https://github.com/iamZaheer01/ironheart">How it works, the results and the code</a></p>
   </section>
 </main>
 
