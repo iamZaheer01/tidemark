@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="#what-i-found">What I found</a> &nbsp;&nbsp; <a href="#try-it">Try it</a> &nbsp;&nbsp; <a href="#where-it-stands">Where it stands</a> &nbsp;&nbsp; <a href="docs/PLAN.md">The plan</a>
+  <a href="https://iamzaheer01.github.io/tidemark/">Live demo</a> &nbsp;&nbsp; <a href="#what-i-found">What I found</a> &nbsp;&nbsp; <a href="#try-it">Try it</a> &nbsp;&nbsp; <a href="#where-it-stands">Where it stands</a> &nbsp;&nbsp; <a href="docs/PLAN.md">The plan</a>
 </p>
 
 A heart scan gives a number called ejection fraction (EF): the share of blood the heart pumps out with each beat. Some cancer drugs weaken the heart, so patients are scanned again and again, and a fall in EF can pause their treatment.
@@ -110,6 +110,8 @@ Averages over 300 simulated studies, each with 300 past patients and 2,000 new o
 
 ## Try it
 
+**[Open the demo](https://iamzaheer01.github.io/tidemark/)** to set two scan results and see what Tidemark says, using simulated patients. Or run it yourself:
+
 ```bash
 pip install -e ".[dev]"
 ```
@@ -131,6 +133,7 @@ detector.decide([-14, -5, 6], ["same scanner"] * 3)
 | Rebuild every number | `python studies/simulation.py` |
 | Redraw the charts (needs Windows, for the font) | `python studies/figures.py` |
 | Redraw the scans and the X-ray (same, plus `,models`) | `python studies/heart.py` |
+| Rebuild the demo page's patients and hearts (needs `,models`) | `python studies/demo.py` |
 | Check the public EchoNet model in Google Colab | [`notebooks/echonet_check.ipynb`](notebooks/echonet_check.ipynb) |
 
 The notebook compares the published model's error with the paper's 4.1 points. It starts in a demo mode with cartoon videos, so it runs without the dataset. After changing `tidemark/echonet.py`, rebuild it with `python notebooks/build.py`.
@@ -139,6 +142,7 @@ The notebook compares the published model's error with the paper's 4.1 points. I
 
 - [x] Decision engine, tested on simulated patients
 - [x] Public heart model running in Colab
+- [x] Demo page, using simulated patients
 - [ ] Confirm that model's published accuracy on its own dataset
 - [ ] Count usable repeat scans in MIMIC-IV-Echo
 - [ ] Run on real repeat scans and report the smallest fall each model can be trusted to detect

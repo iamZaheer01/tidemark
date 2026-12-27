@@ -13,9 +13,11 @@ Tidemark answers **drop**, **no drop** or **can't tell**, with a cap on how ofte
 | 1 | Decision engine, simulator, tests | Laptop | Nothing | Done |
 | 2 | Count usable repeat scans in MIMIC-IV-Echo | Laptop | MIMIC access (two CSV files, no video) | Loader written, not yet run on real files |
 | 3 | Run the public EchoNet model on EchoNet-Dynamic to check it is set up correctly | Google Colab GPU | EchoNet-Dynamic access | Notebook runs in Colab with the real weights in demo mode. Accuracy not checked yet: needs the dataset |
+| 3b | Measure the same model's error on CAMUS: 500 real patients from another hospital | Laptop | CAMUS download | Not started |
 | 4 | Run the same model, and others, on repeat scans | Google Colab GPU, if the data rules allow it | EchoRisk or MIMIC access | Not started |
+| 4b | Measure noise between two real clips of the same patient, using MITEA | To be decided | MITEA access | Not started |
 | 5 | Report the smallest fall each model can be trusted to detect | Laptop | Step 4 | Not started |
-| 6 | Small demo page using simulated numbers only | Laptop | Step 5 | Not started |
+| 6 | Small demo page using simulated numbers only | Laptop | Nothing | Built: `docs/index.html` |
 
 **Step 2 decides the project.** If too few patients have repeat scans measured the same way, the choices are EchoRisk alone, or reporting measurement noise without a claim about detecting real falls.
 
@@ -37,6 +39,17 @@ Each of these has to be done by the person who will use the data. Access is pers
 **EchoNet-Dynamic** ([page](https://echonet.github.io/dynamic/index.html))
 1. Read and accept the research use agreement, then request the data through the Stanford AIMI portal linked there.
 2. Put the zip in a private Google Drive and run `notebooks/echonet_check.ipynb` in Colab with `DEMO = False`.
+
+**CAMUS** ([mirror with the terms](https://academictorrents.com/details/ae545c1e3ce045c33942f89e67f618a6439104a6))
+- 500 patients, two views each, with EF from a human tracing. One visit per patient, so it can test the model's error but not change over time.
+- Each video covers half a beat, from full to squeezed. The model expects longer clips, so they need adapting, and any result must say so.
+- Free for non-commercial research under CC BY-NC-SA 4.0, with a required citation: Leclerc et al., IEEE TMI, 2019.
+
+**MITEA** ([page](https://www.cardiacatlas.org/mitea/))
+- 134 people, each scanned and then rescanned in 3D, with heart size taken from MRI. 82 are healthy and 52 have heart disease.
+- Request it with the form on that page, from a university email address.
+- Both clips appear to come from one session, so they would show less noise than two visits. Nobody's heart changed, so it can test false alarms but not missed drops.
+- The images are 3D and only show the full and squeezed heart, so the EchoNet video model cannot read them. It needs the authors' own model or a new one.
 
 ## Rules for the data
 

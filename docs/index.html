@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidemark demo: is this drop real?</title>
+<meta name="description" content="Set two heart scan results and see whether the fall between them is real or could be noise. Simulated patients only.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 9h7c4 0 4 15 8 15s4-15 8-15h5' fill='none' stroke='%23ff7a42' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&display=swap">
+<style>
+:root {
+  --bg: #000; --ink: #fff; --soft: #a9b8c0; --line: #33424b;
+  --drop: #ff7a42; --clear: #58aee8; --unsure: #dfe5e8; --answer: var(--unsure);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.5 Barlow, Bahnschrift, "DIN Alternate", system-ui, sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+a { color: var(--clear); }
+h1 { font-size: clamp(2.1rem, 5vw, 3.25rem); line-height: 1.05; font-weight: 700; letter-spacing: -.01em; }
+h2 { font-size: 1.5rem; line-height: 1.2; font-weight: 700; }
+.intro { max-width: 62ch; margin-top: .75rem; color: var(--soft); }
+.notice { margin-top: .75rem; font-weight: 500; }
+
+.scans { display: grid; grid-template-columns: 1fr 1fr 1.05fr; gap: 1rem 1.75rem; margin-top: 1.5rem; align-items: center; }
+.scan canvas { display: block; width: 100%; aspect-ratio: 320 / 288; }
+.scan label { display: flex; justify-content: space-between; align-items: baseline; }
+.scan output { font-size: 2rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+input[type=range] { width: 100%; height: 2.75rem; accent-color: var(--ink); cursor: pointer; }
+
+.answer { min-height: 17rem; display: flex; flex-direction: column; justify-content: center; }
+.answer strong { display: block; font-size: clamp(3rem, 7vw, 4.75rem); line-height: 1; letter-spacing: -.02em; color: var(--answer); }
+.answer strong::first-letter { text-transform: uppercase; }
+.answer p { margin-top: .75rem; max-width: 38ch; }
+.answer .other { color: var(--soft); }
+
+.examples { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; align-items: center; }
+button { font: inherit; font-weight: 500; color: var(--ink); background: #15212a; border: 1px solid var(--line); border-radius: 6px; padding: .55rem .9rem; min-height: 2.75rem; cursor: pointer; }
+button:hover { background: #22323d; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.past { margin-top: 3rem; }
+.past > p { max-width: 68ch; margin-top: .5rem; color: var(--soft); }
+.plot { position: relative; margin-top: 1rem; }
+.plot canvas { display: block; width: 100%; height: 360px; }
+.settings { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 1.25rem 2rem; margin-top: 1.5rem; }
+.settings label, legend { display: block; padding: 0; color: var(--soft); margin-bottom: .35rem; }
+fieldset { border: 0; padding: 0; min-width: 0; }
+.choice { display: flex; border: 1px solid var(--line); border-radius: 6px; width: max-content; }
+.choice label { margin: 0; color: var(--ink); position: relative; cursor: pointer; }
+.choice span { display: block; padding: .55rem .9rem; min-height: 2.65rem; border-radius: 5px; }
+.choice input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.choice input:checked + span { background: var(--ink); color: #000; font-weight: 500; }
+.choice input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+select { font: inherit; color: var(--ink); background: #15212a; border: 1px solid var(--line); border-radius: 6px; padding: .5rem .75rem; min-height: 2.75rem; }
+
+.about { margin-top: 3rem; display: grid; gap: .75rem; max-width: 68ch; }
+.about p { color: var(--soft); }
+
+@media (max-width: 860px) {
+  .scans { grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .answer { grid-column: 1 / -1; min-height: 14.5rem; justify-content: flex-start; }
+  .answer p { max-width: 60ch; }
+  .settings { grid-template-columns: repeat(2, auto); justify-content: start; }
+}
+@media (max-width: 480px) {
+  main { padding: 1.25rem 1rem 2rem; }
+  .scan label { flex-direction: column; }
+  .settings { grid-template-columns: 1fr; }
+  .plot canvas { height: 300px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Is this drop real?</h1>
+  <p class="intro">Ejection fraction (EF) is the share of blood a heart pumps out with each beat. An AI has read it from two scans of the same patient. Move the sliders to change what it read, and Tidemark will say whether the fall can be trusted.</p>
+  <p class="notice">Simulated patients only. Do not use it for real results.</p>
+
+  <section class="scans" aria-label="The two scans">
+    <div class="scan">
+      <label for="first">First scan <output id="first-out"></output></label>
+      <canvas id="first-heart" role="img"></canvas>
+      <input type="range" id="first" min="20" max="75" value="60">
+    </div>
+    <div class="scan">
+      <label for="second">Second scan <output id="second-out"></output></label>
+      <canvas id="second-heart" role="img"></canvas>
+      <input type="range" id="second" min="20" max="75" value="52">
+    </div>
+    <div class="answer" aria-live="polite">
+      <strong id="answer"></strong>
+      <p id="reason"></p>
+      <p class="other" id="other"></p>
+    </div>
+  </section>
+
+  <div class="examples" role="group" aria-label="Examples">
+    <button data-pair="60,52">Small fall</button>
+    <button data-pair="62,44">Big fall</button>
+    <button data-pair="57,60">Slight rise</button>
+    <button id="pause">Pause the hearts</button>
+  </div>
+
+  <section class="past">
+    <h2>The past patients behind the answer</h2>
+    <p>Each dot is a simulated patient whose change was also measured by a human reader. Tidemark finds where stable hearts and weakened hearts stop looking alike, and answers only there.</p>
+    <div class="plot"><canvas id="plot" role="img"></canvas></div>
+    <div class="settings">
+      <fieldset>
+        <legend>Second scan done on</legend>
+        <div class="choice">
+          <label><input type="radio" name="scanner" value="0" checked><span>Same scanner</span></label>
+          <label><input type="radio" name="scanner" value="1"><span>New scanner</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Past patients to learn from</legend>
+        <div class="choice">
+          <label><input type="radio" name="size" value="100"><span>100</span></label>
+          <label><input type="radio" name="size" value="300" checked><span>300</span></label>
+          <label><input type="radio" name="size" value="1000"><span>1,000</span></label>
+        </div>
+      </fieldset>
+      <div>
+        <label for="alarm">False alarms allowed</label>
+        <select id="alarm"><option value="0.01">1 in 100</option><option value="0.05" selected>5 in 100</option><option value="0.1">10 in 100</option><option value="0.2">20 in 100</option></select>
+      </div>
+      <div>
+        <label for="miss">Big falls wrongly cleared</label>
+        <select id="miss"><option value="0.05">5 in 100</option><option value="0.1" selected>10 in 100</option><option value="0.2">20 in 100</option></select>
+      </div>
+    </div>
+  </section>
+
+  <section class="about">
+    <h2>What this is</h2>
+    <p>Early research, not a medical device. The decision rule on this page is the real one, but the patients are simulated and the hearts are drawn by computer. It has not been tested on patients scanned twice.</p>
+    <p>The limits hold on average when new patients resemble the past ones. A big fall means 10 points or more. Stable means a change of under 5 points.</p>
+    <p><a href="https://github.com/iamZaheer01/tidemark">How it works, the results and the code</a></p>
+  </section>
+</main>
+
+<script src="patients.js"></script>
+<script src="rule.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const css = getComputedStyle(document.documentElement);
+const C = Object.fromEntries(["drop", "clear", "unsure", "soft", "line", "ink"].map((k) => [k, css.getPropertyValue("--" + k).trim()]));
+const signed = (x) => (x > 0 ? "+" : x < 0 ? "\u2212" : "") + Math.abs(x);
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+let playing = !still.matches, cut, dots;
+
+// --- hearts: a drawn beat for the nearest 5 points, with the exact outline on top ---
+// Same shape as ventricle() and profile() in studies/heart.py.
+const FRAMES = 30, COLUMNS = 6, W = 320, H = 288, SCALE = 266, TOP = 8;
+const APEX = [0.075, 0.17], VALVE = [0.085, 0.625], WIDTH = 0.122;
+
+function squeeze(p) {
+  if (p < 0.36) return 0.5 - 0.5 * Math.cos(Math.PI * p / 0.36);
+  if (p < 0.62) return 0.12 + 0.88 * (0.5 + 0.5 * Math.cos(Math.PI * (p - 0.36) / 0.26));
+  if (p < 0.82) return 0.12;
+  return 0.12 * (0.5 + 0.5 * Math.cos(Math.PI * (p - 0.82) / 0.18));
+}
+
+function outline(ef, s) {
+  const length = 1 - 0.13 * ef / 60 * s, width = WIDTH * Math.sqrt((1 - ef / 100 * s) / length);
+  const ax = (VALVE[0] - APEX[0]) * length, ay = (VALVE[1] - APEX[1]) * length, size = Math.hypot(ax, ay);
+  const left = [], right = [];
+  for (let i = 0; i <= 50; i++) {
+    const u = (i / 50) ** 1.7;
+    const half = Math.sqrt(1 - (1 - u) ** 2.3) * (1 - 0.2 * u ** 3) * width;
+    const x = APEX[0] + u * ax, y = APEX[1] + u * ay, nx = -ay / size * half, ny = ax / size * half;
+    left.unshift([x + nx, y + ny]); right.push([x - nx, y - ny]);
+  }
+  return [...left, ...right].map(([x, y]) => [W / 2 + x * SCALE, TOP + y * SCALE]);
+}
+
+const sheets = {};
+function sheet(ef) {
+  const key = Math.round(ef / 5) * 5;
+  if (!sheets[key]) {
+    sheets[key] = new Image();
+    sheets[key].onload = () => playing || drawHearts();
+    sheets[key].src = `hearts/ef-${key}.webp`;
+  }
+  return sheets[key];
+}
+
+function trace(ctx, points, close) {
+  ctx.beginPath();
+  points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  if (close) ctx.closePath();
+}
+
+const lastSheet = {};
+function drawHeart(canvas, ef, frame) {
+  const ctx = canvas.getContext("2d"), s = squeeze(frame / FRAMES), wanted = sheet(ef);
+  if (wanted.complete && wanted.naturalWidth) lastSheet[canvas.id] = wanted;
+  ctx.setTransform(canvas.width / W, 0, 0, canvas.width / W, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const picture = lastSheet[canvas.id];  // keep the previous heart until the next one has loaded
+  if (picture) ctx.drawImage(picture, (frame % COLUMNS) * W, Math.floor(frame / COLUMNS) * H, W, H, 0, 0, W, H);
+  const full = outline(ef, 0), now = outline(ef, s);
+  trace(ctx, full, true);
+  now.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.closePath();
+  ctx.fillStyle = "rgba(47,155,234,.55)"; ctx.fill("evenodd");
+  trace(ctx, now); ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.stroke();
+}
+
+function drawHearts(time = 0) {
+  const frame = playing ? Math.floor(time / 33) % FRAMES : 11;  // 11: most contracted
+  drawHeart($("first-heart"), +$("first").value, frame);
+  drawHeart($("second-heart"), +$("second").value, frame);
+}
+
+function tick(time) {
+  if (!playing) return;
+  drawHearts(time);
+  requestAnimationFrame(tick);
+}
+
+// --- past patients ---
+const LOW = -28, HIGH = 14, BIN = 0.6;
+
+function stack(values) {
+  const bins = {};
+  return values.map((v) => {
+    const b = Math.round(v / BIN);
+    bins[b] = (bins[b] || 0) + 1;
+    return [Math.min(HIGH - BIN, Math.max(LOW + BIN, b * BIN)), bins[b] - 1, v];
+  });
+}
+
+function drawPlot() {
+  const canvas = $("plot"), ctx = canvas.getContext("2d"), k = devicePixelRatio || 1;
+  const w = canvas.clientWidth, h = canvas.clientHeight, small = w < 600;
+  canvas.width = w * k; canvas.height = h * k;
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  const X = (v) => (v - LOW) / (HIGH - LOW) * w;
+  const font = (weight, size) => (ctx.font = `${weight} ${size}px Barlow, Bahnschrift, system-ui, sans-serif`);
+  const top = 34, axis = h - 48, mid = top + (axis - top) * 0.62;
+  const from = Math.max(LOW, Math.min(cut.drop, cut.clear)), to = Math.min(HIGH, Math.max(cut.drop, cut.clear));
+
+  // Where each answer is given
+  const zones = [["Drop", LOW, from, C.drop], ["Can't tell", from, to, C.unsure], ["No drop", to, HIGH, C.clear]];
+  for (const [name, a, b, colour] of zones) {
+    if (b <= a) continue;
+    ctx.fillStyle = colour; ctx.globalAlpha = name === "Can't tell" ? 0.05 : 0.15;
+    ctx.fillRect(X(a), top, X(b) - X(a), axis - top);
+    ctx.globalAlpha = 1; font(700, small ? 15 : 18);
+    ctx.textAlign = "center";
+    if (ctx.measureText(name).width < X(b) - X(a) - 6) ctx.fillText(name, (X(a) + X(b)) / 2, 22);
+  }
+
+  // Dots sized so the tallest stack fits its row
+  for (const [row, base, room, colour] of [[dots.stable, mid, mid - top - 32, C.clear], [dots.fell, axis - 6, axis - mid - 32, C.drop]]) {
+    const tallest = Math.max(1, ...row.map((d) => d[1] + 1));
+    const step = Math.min(room / tallest, X(LOW + BIN), 11), r = Math.max(1.1, Math.min(step, X(LOW + BIN)) / 2 - 0.4);
+    ctx.fillStyle = colour;
+    for (const [v, n] of row) { ctx.beginPath(); ctx.arc(X(v), base - r - n * step, r, 0, 7); ctx.fill(); }
+  }
+  ctx.textAlign = "left"; font(500, small ? 14 : 16); ctx.fillStyle = C.ink;
+  ctx.fillText("Stable hearts", 8, top + 48);
+  ctx.fillText("Big falls", 8, mid + 22);
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+  for (const y of [mid, axis]) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(w, y + 0.5); ctx.stroke(); }
+
+  ctx.fillStyle = C.soft; ctx.textAlign = "center"; font(400, 14);
+  for (let v = -20; v <= 10; v += 10) ctx.fillText(signed(v), X(v), axis + 19);
+  ctx.fillText("Change in EF reported by the AI, in points", w / 2, axis + 40);
+
+  // This patient
+  const change = $("second").value - $("first").value, x = X(Math.min(HIGH, Math.max(LOW, change)));
+  const text = "This patient " + signed(change);
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, axis); ctx.stroke();
+  font(700, 15);
+  const tw = ctx.measureText(text).width + 16, tx = Math.min(w - tw, Math.max(0, x - tw / 2));
+  ctx.fillStyle = C.ink; ctx.beginPath(); ctx.roundRect(tx, top, tw, 24, 4); ctx.fill();
+  ctx.fillStyle = "#000"; ctx.textAlign = "left"; ctx.fillText(text, tx + 8, top + 17);
+}
+
+// --- the answer ---
+const chosen = (name) => +document.querySelector(`input[name=${name}]:checked`).value;
+const per100 = (id) => Math.round($(id).value * 100) + " in 100";
+
+function reason(answer, change) {
+  const machine = chosen("scanner") ? "a new scanner" : "the same scanner";
+  if (answer === DROP) return `Noise alone rarely looks like this. On average, at most ${per100("alarm")} stable patients would be called a drop.`;
+  if (answer === NO_DROP) return `Badly weakened hearts rarely look this good. On average, at most ${per100("miss")} big falls would be answered no drop.`;
+  const noDrop = cut.drop === -Infinity, noClear = cut.clear === Infinity;
+  if (noDrop && noClear) return `There are too few past patients on ${machine} to give a firm answer at these limits.`;
+  if (noClear && change >= cut.drop) return `This is not enough to call a drop, and there are too few past patients with a big fall on ${machine} to rule one out.`;
+  if (noDrop && change <= cut.clear) return `This is not enough to rule out a drop, and there are too few stable past patients on ${machine} to call one.`;
+  return "Stable hearts and weakened hearts can both give this result. Another scan would help.";
+}
+
+function update() {
+  const first = +$("first").value, second = +$("second").value, change = second - first;
+  const past = PATIENTS.slice(0, chosen("size")).filter((p) => p[2] === chosen("scanner"));
+  cut = fit(past, +$("alarm").value, +$("miss").value);
+  dots = { stable: stack(cut.stable), fell: stack(cut.fell) };
+  const answer = decide(change, cut);
+  $("first-out").textContent = "EF " + first;
+  $("second-out").textContent = "EF " + second;
+  $("first-heart").setAttribute("aria-label", `Drawing of a beating heart with an EF of ${first}`);
+  $("second-heart").setAttribute("aria-label", `Drawing of a beating heart with an EF of ${second}`);
+  $("answer").textContent = answer;
+  document.documentElement.style.setProperty("--answer", { [DROP]: C.drop, [NO_DROP]: C.clear, [CANT_TELL]: C.unsure }[answer]);
+  $("reason").textContent = reason(answer, change);
+  $("other").textContent = `A simple rule that trusts any fall of 10 points or more would say ${change <= -10 ? "drop" : "no drop"}.`;
+  const edge = (v) => (Number.isFinite(v) ? v.toFixed(1) : "never");
+  $("plot").setAttribute("aria-label", `Past patients: ${cut.stable.length} stable, ${cut.fell.length} with a big fall. Drop is answered below ${edge(cut.drop)} points, no drop above ${edge(cut.clear)}. This patient changed by ${change}.`);
+  drawPlot();
+  if (!playing) drawHearts();
+}
+
+function setPlaying(on) {
+  playing = on;
+  $("pause").textContent = on ? "Pause the hearts" : "Play the hearts";
+  on ? requestAnimationFrame(tick) : drawHearts();
+}
+
+function fitScreen() {
+  const k = Math.min(devicePixelRatio || 1, 2);
+  for (const id of ["first-heart", "second-heart"]) {
+    const c = $(id); c.width = Math.round(c.clientWidth * k); c.height = Math.round(c.width * H / W);
+  }
+  drawPlot(); if (!playing) drawHearts();
+}
+
+document.querySelectorAll("input, select").forEach((e) => e.addEventListener("input", update));
+document.querySelectorAll("[data-pair]").forEach((b) => b.addEventListener("click", () => {
+  [$("first").value, $("second").value] = b.dataset.pair.split(",");
+  update();
+}));
+$("pause").addEventListener("click", () => setPlaying(!playing));
+still.addEventListener("change", () => setPlaying(!still.matches));
+addEventListener("resize", fitScreen);
+document.fonts.ready.then(drawPlot);
+update(); fitScreen(); setPlaying(playing);
+</script>
+</body>
+</html>
