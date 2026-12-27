@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://iamzaheer01.github.io/tidemark/">Live demo</a> &nbsp;&nbsp; <a href="#what-i-found">What I found</a> &nbsp;&nbsp; <a href="#try-it">Try it</a> &nbsp;&nbsp; <a href="#where-it-stands">Where it stands</a> &nbsp;&nbsp; <a href="docs/PLAN.md">The plan</a>
+  <a href="https://iamzaheer01.github.io/tidemark/">Live demo</a> &nbsp;&nbsp; <a href="#what-i-found">What I found</a> &nbsp;&nbsp; <a href="#first-test-on-real-scans">Real scans</a> &nbsp;&nbsp; <a href="#try-it">Try it</a> &nbsp;&nbsp; <a href="#where-it-stands">Where it stands</a> &nbsp;&nbsp; <a href="docs/PLAN.md">The plan</a>
 </p>
 
 A heart scan gives a number called ejection fraction (EF): the share of blood the heart pumps out with each beat. Some cancer drugs weaken the heart, so patients are scanned again and again, and a fall in EF can pause their treatment.
@@ -18,7 +18,7 @@ A heart scan gives a number called ejection fraction (EF): the share of blood th
 Many AI models estimate EF from one scan. **Tidemark compares two scans of the same patient** and answers **drop**, **no drop** or **can't tell**, with a cap on how often it is wrong.
 
 > [!NOTE]
-> **Early research, not a medical device.** The decision engine works and is tested on simulated patients. It has not been run on real scans yet, and every result below is simulated.
+> **Early research, not a medical device.** The decision engine works and is tested on simulated patients. The AI model has had [one test on real scans](#first-test-on-real-scans), and Tidemark has not been tested on real patients scanned twice. Every other result below is simulated.
 
 ## Seeing the heart pump
 
@@ -108,6 +108,41 @@ Averages over 300 simulated studies, each with 300 past patients and 2,000 new o
 
 </details>
 
+## First test on real scans
+
+I ran the public EchoNet model on CAMUS: 500 real patients from a French hospital it was not trained on.
+
+| | Result |
+|---|---:|
+| Average error against the hospital's EF | 11.3 points |
+| How far it reads too high, on average | 10.4 points |
+| The same, for weak hearts (EF under 40) | 15.7 points |
+| Average error the model's authors report on their own hospital's scans | 4.1 points |
+
+**The raw readings cannot be trusted here.** Guessing the average EF for everyone would be off by 9.5 points, less than the model.
+
+**Not all of that is the model's fault.** The hospital measured EF from two views and the model sees one. EF worked out from a human tracing of that one view is already 5.8 points above the hospital's figure, and against it the model is off by 7.5 points. I added this check after seeing the first result.
+
+**Tidemark stayed within its limits, but mostly by holding back.** Each CAMUS patient has one visit, so I paired different patients at random, as if they were two scans of one person.
+
+| | 10-point rule | Tidemark | Cap |
+|---|---:|---:|---:|
+| Stable pairs called a drop | 12.4% | 3.9% | 5% |
+| Big falls wrongly cleared | 50.0% | 8.6% | 10% |
+| Big falls caught | 50.0% | 23.3% | |
+| Answered "can't tell" | 0% | 53.8% | |
+
+<details>
+<summary><b>What this test cannot show</b></summary>
+<br>
+
+- It is a rehearsal, not proof. Two people differ in ways that two scans of one person do not.
+- Staying within the caps is what the method is built to do when new pairs resemble past ones, as they do here.
+- CAMUS videos cover half a beat. I played them forwards and then backwards to make whole beats, which the model never saw in training. Two other ways of preparing the videos gave errors of 10.9 and 11.7 points.
+- The main way of preparing them was fixed before I saw any result.
+
+</details>
+
 ## Try it
 
 **[Open the demo](https://iamzaheer01.github.io/tidemark/)** to set two scan results and see what Tidemark says, using simulated patients. Or run it yourself:
@@ -134,6 +169,7 @@ detector.decide([-14, -5, 6], ["same scanner"] * 3)
 | Redraw the charts (needs Windows, for the font) | `python studies/figures.py` |
 | Redraw the scans and the X-ray (same, plus `,models`) | `python studies/heart.py` |
 | Rebuild the demo page's patients and hearts (needs `,models`) | `python studies/demo.py` |
+| Repeat the CAMUS test (needs the dataset, the weights and `,models`) | see the top of `studies/camus_check.py` |
 | Check the public EchoNet model in Google Colab | [`notebooks/echonet_check.ipynb`](notebooks/echonet_check.ipynb) |
 
 The notebook compares the published model's error with the paper's 4.1 points. It starts in a demo mode with cartoon videos, so it runs without the dataset. After changing `tidemark/echonet.py`, rebuild it with `python notebooks/build.py`.
@@ -143,17 +179,19 @@ The notebook compares the published model's error with the paper's 4.1 points. I
 - [x] Decision engine, tested on simulated patients
 - [x] Public heart model running in Colab
 - [x] Demo page, using simulated patients
+- [x] That model tested on 500 real patients from another hospital
 - [ ] Confirm that model's published accuracy on its own dataset
 - [ ] Count usable repeat scans in MIMIC-IV-Echo
 - [ ] Run on real repeat scans and report the smallest fall each model can be trusted to detect
 
-[The plan](docs/PLAN.md) covers how to get each dataset and how the real study will be judged, decided before seeing any real result. No patient data is stored here, and every scan on this page is drawn by computer.
+[The plan](docs/PLAN.md) covers how to get each dataset and how the real study will be judged, decided before seeing any real result. No patient data is stored here, and every picture on this page is drawn by computer.
 
 ## Sources
 
 - Repeat-scan noise and the clinic's average EF: [Dowsing et al., 2026](https://doi.org/10.1093/ehjimp/qyag142)
 - AI models overestimating low EF: [Kabra et al., 2026](https://doi.org/10.1016/j.jacadv.2026.103333)
 - Change between visits as an open question: [EchoRisk, 2026](https://arxiv.org/abs/2607.01039)
+- The real scans: CAMUS, Leclerc et al., "Deep Learning for Segmentation using an Open Large-Scale Dataset in 2D Echocardiography", IEEE Transactions on Medical Imaging, vol. 38, no. 9, pp. 2198-2210, 2019, [doi:10.1109/TMI.2019.2900516](https://doi.org/10.1109/TMI.2019.2900516)
 - The model being checked: [Ouyang et al., 2020](https://doi.org/10.1038/s41586-020-2145-8). Its weights belong to the authors and are downloaded from [their release page](https://github.com/echonet/dynamic/releases), not stored here.
 
 ## Licence

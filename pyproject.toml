@@ -13,7 +13,7 @@ authors = [{ name = "Mohammad Zaheer Shaik" }]
 dependencies = ["numpy>=2.0", "pandas>=2.2"]
 
 [project.optional-dependencies]
-models = ["torch>=2.6", "torchvision>=0.21", "opencv-python-headless>=4.9"]
+models = ["torch>=2.6", "torchvision>=0.21", "opencv-python-headless>=4.9", "nibabel>=5"]
 dev = ["fonttools>=4.50", "pillow>=10", "pytest>=8", "ruff>=0.6"]
 
 [tool.setuptools]

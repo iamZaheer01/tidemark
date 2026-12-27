@@ -13,7 +13,7 @@ Tidemark answers **drop**, **no drop** or **can't tell**, with a cap on how ofte
 | 1 | Decision engine, simulator, tests | Laptop | Nothing | Done |
 | 2 | Count usable repeat scans in MIMIC-IV-Echo | Laptop | MIMIC access (two CSV files, no video) | Loader written, not yet run on real files |
 | 3 | Run the public EchoNet model on EchoNet-Dynamic to check it is set up correctly | Google Colab GPU | EchoNet-Dynamic access | Notebook runs in Colab with the real weights in demo mode. Accuracy not checked yet: needs the dataset |
-| 3b | Measure the same model's error on CAMUS: 500 real patients from another hospital | Laptop | CAMUS download | Not started |
+| 3b | Measure the same model's error on CAMUS: 500 real patients from another hospital | Laptop | CAMUS download | Done: 11.3 points against the hospital's EF, 7.5 against a tracing of the same view |
 | 4 | Run the same model, and others, on repeat scans | Google Colab GPU, if the data rules allow it | EchoRisk or MIMIC access | Not started |
 | 4b | Measure noise between two real clips of the same patient, using MITEA | To be decided | MITEA access | Not started |
 | 5 | Report the smallest fall each model can be trusted to detect | Laptop | Step 4 | Not started |
