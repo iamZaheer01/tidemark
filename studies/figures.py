@@ -2,8 +2,7 @@
 
     python studies/figures.py
 
-Lettering is Bahnschrift, a DIN face like the one on harbour gauge boards. It ships
-with Windows and is drawn as shapes, so the pictures look the same everywhere, but
+Lettering is Bahnschrift, a clear DIN face. It ships with Windows and is drawn as shapes, so the pictures look the same everywhere, but
 redrawing them needs that font file.
 """
 
@@ -30,12 +29,10 @@ IMAGES = HERE.parent / "images"
 DAY = {
     "name": "light", "ink": "#10212b", "soft": "#546772", "grid": "#dde5e9",
     "drop": "#d9480f", "no drop": "#1f78b8", "can't tell": "#a9b6bd",
-    "wall": "#e4ecef", "wet": "#bccdd4", "water": "#2279ab", "deep": "#124a6e", "board": "#ffffff", "mark": "#10212b",
 }  # fmt: skip
 NIGHT = {
     "name": "dark", "ink": "#e9f1f4", "soft": "#9db0ba", "grid": "#26323a",
     "drop": "#e8622c", "no drop": "#3d94d1", "can't tell": "#5f6f79",
-    "wall": "#1d2d37", "wet": "#121e26", "water": "#1c6a99", "deep": "#0a3049", "board": "#dbe5e9", "mark": "#14222b",
 }  # fmt: skip
 
 
@@ -74,69 +71,6 @@ def save(name, theme, width, height, title, body):
 
 def line(points):
     return "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in points)
-
-
-# --- banner --------------------------------------------------------------------
-
-
-def banner(t, text, h=430, name="banner"):
-    w = 1280
-    y = lambda ef: 190 + (60 - ef) * 12  # noqa: E731
-    first, second = y(60), y(52)
-    rng = np.random.default_rng(4)
-    xs = np.arange(0, w + 4, 3)
-
-    # The mark left by the water: level on average, uneven at the edges.
-    def ragged(reach, size):
-        bumps = rng.gamma(1.5, size, xs.size + reach - 1)
-        return np.convolve(bumps, np.hanning(reach + 2)[1:-1], "valid") / (reach / 2)
-
-    top, low = first - 0.6 - ragged(5, 0.9), first + 0.6 + ragged(7, 2.4)
-    mark = line([*zip(xs, top, strict=True), *zip(xs[::-1], low[::-1], strict=True)]) + "Z"
-    wave = [
-        (x, second + 4 * np.sin(2 * np.pi * x / 320) + 1.5 * np.sin(2 * np.pi * x / 160)) for x in range(-640, w + 9, 8)
-    ]
-    crest = line(wave)
-
-    gx, gw = 912, 104  # the gauge board
-    board = [f'<rect x="{gx}" y="0" width="{gw}" height="{h}" fill="{t["board"]}"/>']
-    for ef in range(38, 77):
-        if ef % 2 == 0:
-            side = gx if (ef // 10) % 2 == 0 else gx + gw - 26
-            board.append(f'<rect x="{side}" y="{y(ef) - 12:.0f}" width="26" height="12" fill="{t["mark"]}"/>')
-    for ef in (70, 60, 50):
-        x = gx + (gw - 26) / 2 + (0 if ((ef - 1) // 10) % 2 else 26)
-        board.append(text(x, y(ef) + 46, str(ef), 50, t["mark"], 600, "middle"))
-
-    style = (
-        "@keyframes fall{0%,12%{transform:translateY(-96px)}100%{transform:none}}"
-        "@keyframes drift{from{transform:translateX(640px)}to{transform:none}}"
-        ".fall{animation:fall 4s cubic-bezier(.45,.05,.25,1) both}"
-        ".drift{animation:drift 7s cubic-bezier(.2,.5,.3,1) both}"
-        "@media(prefers-reduced-motion:reduce){.fall,.drift{animation:none}}"
-    )
-    body = [
-        f"<style>{style}</style>",
-        f'<defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{t["water"]}"/>'
-        f'<stop offset="1" stop-color="{t["deep"]}"/></linearGradient>'
-        f'<clipPath id="c"><rect width="{w}" height="{h}" rx="14"/></clipPath></defs><g clip-path="url(#c)">',
-        f'<rect width="{w}" height="{h}" fill="{t["wall"]}"/>',
-        f'<rect y="{first}" width="{w}" height="{h}" fill="{t["wet"]}"/>',
-        *board,
-        f'<path d="{mark}" fill="{t["drop"]}"/>',
-        text(56, 146, "Tidemark", 132, t["ink"], 700, track=-0.012),
-        text(60, 250, "Is the drop between two heart scans real, or just noise?", 32, t["ink"], 400),
-        text(1040, first - 20, "60", 50, t["ink"], 700),
-        text(1106, first - 20, "first scan", 25, t["ink"], 400),
-        text(1040, second - 20, "52", 50, t["ink"], 700),
-        text(1106, second - 20, "second scan", 25, t["ink"], 400),
-        f'<g class="fall"><g class="drift"><path d="{crest}V{h + 100}H-640Z" fill="url(#w)" opacity=".93"/>'
-        f'<path d="{crest}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/></g></g></g>',
-    ]
-    save(name, t, w, h, "Tidemark. Is the drop between two heart scans real, or just noise?", body)
-
-
-# --- 100 patients --------------------------------------------------------------
 
 
 def answers(t):
@@ -291,7 +225,6 @@ def main():
         lines, hill = [j.result() for j in lines], hill.result()
     text = Lettering()
     for theme in (DAY, NIGHT):
-        banner(theme, text)
         patients(theme, text, shares)
         hills(theme, text, hill)
         detection(theme, text, lines)

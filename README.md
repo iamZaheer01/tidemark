@@ -1,11 +1,32 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="images/banner-dark.svg">
-    <img src="images/banner-light.svg" width="100%" alt="A harbour gauge board. The water has fallen from 60 to 52 and left a mark on the wall. Title: Tidemark. Is the drop between two heart scans real, or just noise?">
-  </picture>
-</p>
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="images/banner-still.webp">
+  <img src="images/banner.webp" width="100%" alt="Tidemark. Is the drop between two heart scans real, or just noise? A beating heart on ultrasound, next to a wave showing how full its main chamber is. The wave falls less far on the second scan, EF 52, than on the first, EF 60.">
+</picture>
 
 A heart scan gives a number called ejection fraction (EF): the share of blood the heart pumps out with each beat. Some cancer drugs weaken the heart, so patients are scanned again and again, and a fall in EF can pause their treatment.
+
+Many AI models estimate EF from one scan. **Tidemark compares two scans of the same patient** and answers **drop**, **no drop** or **can't tell**, with a cap on how often it is wrong.
+
+> [!NOTE]
+> **Early research, not a medical device.** The decision engine works and is tested on simulated patients. It has not been run on real scans yet, and every result below is simulated.
+
+## Seeing the heart pump
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="images/views-still.webp">
+  <img src="images/views.webp" width="100%" alt="Three pictures side by side. A chest X-ray with the heart outlined. An ultrasound of the four chambers of a beating heart. An ultrasound cut across the heart, with the main chamber squeezing.">
+</picture>
+
+An X-ray is a single still picture, so it cannot show how well the heart pumps. Ultrasound can, so Tidemark works with ultrasound and does not use X-rays.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="images/wall-still.webp">
+  <img src="images/wall.webp" width="100%" alt="Eight beating hearts on ultrasound, from EF 70 down to EF 15. Blue marks the blood pushed out with each beat, and there is less of it as EF falls.">
+</picture>
+
+The white line is the main pumping chamber, and blue shows how far it squeezes with each beat. EF is usually above 50 in a healthy heart.
+
+## Why one number is not enough
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="images/two-scans-still.webp">
@@ -13,11 +34,6 @@ A heart scan gives a number called ejection fraction (EF): the share of blood th
 </picture>
 
 These two hearts are drawn to scale. The solid line is the main pumping chamber, and the dashed line shows how big it was when full. The difference is hard to see, and hard to measure: a fall from 60 to 52 may mean nothing.
-
-Many AI models estimate EF from one scan. **Tidemark compares two scans of the same patient** and answers **drop**, **no drop** or **can't tell**, with a cap on how often it is wrong.
-
-> [!NOTE]
-> **Early research, not a medical device.** The decision engine works and is tested on simulated patients. It has not been run on real scans yet, and every result below is simulated.
 
 ## Fewer sick patients told they are fine
 
@@ -104,7 +120,7 @@ detector.decide([-14, -5, 6], ["same scanner"] * 3)
 | Run the tests (add `,models` to the install to include the video code) | `pytest` |
 | Rebuild every number | `python studies/simulation.py` |
 | Redraw the charts (needs Windows, for the font) | `python studies/figures.py` |
-| Redraw the beating hearts (same, plus `,models`) | `python studies/heart.py` |
+| Redraw the scans and the X-ray (same, plus `,models`) | `python studies/heart.py` |
 | Check the public EchoNet model in Google Colab | [`notebooks/echonet_check.ipynb`](notebooks/echonet_check.ipynb) |
 
 The notebook compares the published model's error with the paper's 4.1 points. It starts in a demo mode with cartoon videos, so it runs without the dataset. After changing `tidemark/echonet.py`, rebuild it with `python notebooks/build.py`.
@@ -117,7 +133,7 @@ The notebook compares the published model's error with the paper's 4.1 points. I
 - [ ] Count usable repeat scans in MIMIC-IV-Echo
 - [ ] Run on real repeat scans and report the smallest fall each model can be trusted to detect
 
-[The plan](docs/PLAN.md) covers how to get each dataset and how the real study will be judged, decided before seeing any real result. No patient data is stored here, and the heart pictures are drawn by computer.
+[The plan](docs/PLAN.md) covers how to get each dataset and how the real study will be judged, decided before seeing any real result. No patient data is stored here, and every scan on this page is drawn by computer.
 
 ## Sources
 
