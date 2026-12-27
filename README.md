@@ -3,6 +3,16 @@
   <img src="images/banner.webp" width="100%" alt="Tidemark. Is the drop between two heart scans real, or just noise? A beating heart on ultrasound, next to a wave showing how full its main chamber is. The wave falls less far on the second scan, EF 52, than on the first, EF 60.">
 </picture>
 
+<p align="center">
+  <a href="https://github.com/iamZaheer01/tidemark/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/iamZaheer01/tidemark/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://colab.research.google.com/github/iamZaheer01/tidemark/blob/main/notebooks/echonet_check.ipynb"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-1f78b8"></a>
+</p>
+
+<p align="center">
+  <a href="#what-i-found">What I found</a> &nbsp;&nbsp; <a href="#try-it">Try it</a> &nbsp;&nbsp; <a href="#where-it-stands">Where it stands</a> &nbsp;&nbsp; <a href="docs/PLAN.md">The plan</a>
+</p>
+
 A heart scan gives a number called ejection fraction (EF): the share of blood the heart pumps out with each beat. Some cancer drugs weaken the heart, so patients are scanned again and again, and a fall in EF can pause their treatment.
 
 Many AI models estimate EF from one scan. **Tidemark compares two scans of the same patient** and answers **drop**, **no drop** or **can't tell**, with a cap on how often it is wrong.
@@ -141,3 +151,7 @@ The notebook compares the published model's error with the paper's 4.1 points. I
 - AI models overestimating low EF: [Kabra et al., 2026](https://doi.org/10.1016/j.jacadv.2026.103333)
 - Change between visits as an open question: [EchoRisk, 2026](https://arxiv.org/abs/2607.01039)
 - The model being checked: [Ouyang et al., 2020](https://doi.org/10.1038/s41586-020-2145-8). Its weights belong to the authors and are downloaded from [their release page](https://github.com/echonet/dynamic/releases), not stored here.
+
+## Licence
+
+The code and pictures here are under the [MIT licence](LICENSE). The EchoNet model, its weights and every dataset named above belong to their authors and keep their own terms.
