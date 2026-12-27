@@ -180,9 +180,14 @@ The notebook compares the published model's error with the paper's 4.1 points. I
 - [x] Public heart model running in Colab
 - [x] Demo page, using simulated patients
 - [x] That model tested on 500 real patients from another hospital
-- [ ] Confirm that model's published accuracy on its own dataset
-- [ ] Count usable repeat scans in MIMIC-IV-Echo
-- [ ] Run on real repeat scans and report the smallest fall each model can be trusted to detect
+
+### Future work, needs restricted data
+
+Tidemark has not been tested on real patients scanned twice. These steps need datasets that are only released on request:
+
+- Confirm the model's published accuracy on its own dataset
+- Count usable repeat scans in MIMIC-IV-Echo
+- Run on real repeat scans and report the smallest fall each model can be trusted to detect
 
 [The plan](docs/PLAN.md) covers how to get each dataset and how the real study will be judged, decided before seeing any real result. No patient data is stored here, and every picture on this page is drawn by computer.
 
